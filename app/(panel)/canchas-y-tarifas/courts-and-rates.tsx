@@ -17,10 +17,10 @@ import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { removeCourt, saveCourt, saveRatesAndRules, setCourtEnabled } from "@/lib/data/club/actions";
+import { DEFAULT_DEPOSIT_PERCENT } from "@/lib/data/club/pricing";
 import type { CourtOrder } from "@/lib/data/club/service";
 import type { BookingRules, Court, CourtType, RateBand } from "@/lib/data/types";
 import { dayKey, relativeDay, time } from "@/lib/dates";
-import { formatMoney } from "@/lib/format";
 
 import { CourtOrderCard } from "./court-order-card";
 
@@ -72,7 +72,7 @@ export function CourtsAndRates({
         title={title}
         subtitle={subtitle}
         actions={
-          <Button icon="check" onClick={save} disabled={!dirty || pending}>
+          <Button icon="check" onClick={save} pending={pending} disabled={!dirty}>
             Guardar cambios
           </Button>
         }
@@ -186,24 +186,35 @@ export function CourtsAndRates({
                   width={160}
                 />
               </RuleRow>
-              <RuleRow title="Horario del club" hint="Horario por día en Configuración" last>
+              <RuleRow title="Horario del club" hint="Horario por día en Configuración">
                 <Link href="/configuracion" className="text-body-sm font-bold text-link hover:underline">
                   Editar horario
                 </Link>
               </RuleRow>
-              <RuleRow title={`Seña fija · ${formatMoney(rules.depositAmount)}`} hint="Obligatoria, con Mercado Pago" last>
+              <RuleRow
+                title={rules.depositRequired ? `Seña · ${rules.depositPercent}% del turno` : "Sin seña"}
+                hint={rules.depositRequired ? "Obligatoria, con Mercado Pago" : "La reserva queda confirmada al hacerla"}
+                last
+              >
                 <div className="flex items-center gap-3">
                   {rules.depositRequired && (
                     <TextInput
-                      aria-label="Monto de la seña"
+                      aria-label="Porcentaje de la seña"
                       inputMode="numeric"
-                      value={rules.depositAmount ? rules.depositAmount.toLocaleString("es-AR") : ""}
-                      onChange={(e) => setRules((r) => ({ ...r, depositAmount: Number(e.target.value.replace(/\D/g, "")) }))}
-                      trailing={<span className="order-first text-body font-semibold text-ink-muted">$</span>}
-                      className="w-[120px]"
+                      value={rules.depositPercent ? String(rules.depositPercent) : ""}
+                      onChange={(e) => setRules((r) => ({ ...r, depositPercent: Math.min(Number(e.target.value.replace(/\D/g, "")), 100) }))}
+                      trailing={<span className="text-body font-semibold text-ink-muted">%</span>}
+                      className="w-[88px]"
                     />
                   )}
-                  <Switch label="Seña obligatoria" checked={rules.depositRequired} onChange={(v) => setRules((r) => ({ ...r, depositRequired: v }))} />
+                  {/* Turning it on suggests a quarter of the turn. */}
+                  <Switch
+                    label="Seña obligatoria"
+                    checked={rules.depositRequired}
+                    onChange={(v) =>
+                      setRules((r) => ({ ...r, depositRequired: v, depositPercent: v && !r.depositPercent ? DEFAULT_DEPOSIT_PERCENT : r.depositPercent }))
+                    }
+                  />
                 </div>
               </RuleRow>
             </div>
@@ -316,7 +327,7 @@ function CourtModal({ court, onClose, defaultUntil }: { court?: Court; onClose: 
             <Button variant="ghost" size="lg" onClick={onClose}>
               Cancelar
             </Button>
-            <Button size="lg" onClick={submit} disabled={pending}>
+            <Button size="lg" onClick={submit} pending={pending}>
               Guardar
             </Button>
           </>

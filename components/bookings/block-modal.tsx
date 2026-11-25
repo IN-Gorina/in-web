@@ -89,7 +89,7 @@ function BlockForm({ prefill, onClose }: { prefill: Prefill; onClose: () => void
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" onClick={submit} disabled={pending || !valid}>
+          <Button size="lg" onClick={submit} pending={pending} disabled={!valid}>
             {pending ? "Bloqueando…" : "Bloquear horario"}
           </Button>
         </>

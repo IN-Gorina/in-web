@@ -34,7 +34,10 @@ type BaseProps = {
   className?: string;
 };
 
-type ButtonProps = BaseProps & Omit<ComponentProps<"button">, keyof BaseProps>;
+type ButtonProps = BaseProps & {
+  /** Waiting on the server: disables the button and swaps its icon for a spinner. */
+  pending?: boolean;
+} & Omit<ComponentProps<"button">, keyof BaseProps>;
 type LinkButtonProps = BaseProps & Omit<ComponentProps<typeof Link>, keyof BaseProps>;
 
 function classes({ variant = "primary", size = "md", fullWidth, className }: BaseProps) {
@@ -47,10 +50,31 @@ function classes({ variant = "primary", size = "md", fullWidth, className }: Bas
   );
 }
 
-export function Button({ variant, size = "md", icon, fullWidth, className, children, type = "button", ...rest }: ButtonProps) {
+export function Button({
+  variant,
+  size = "md",
+  icon,
+  fullWidth,
+  pending = false,
+  disabled,
+  className,
+  children,
+  type = "button",
+  ...rest
+}: ButtonProps) {
   return (
-    <button type={type} className={classes({ variant, size, fullWidth, className, children })} {...rest}>
-      {icon && <Icon name={icon} size={iconSizes[size]} strokeWidth={size === "md" ? 2.4 : 2} />}
+    <button
+      type={type}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      className={classes({ variant, size, fullWidth, className, children })}
+      {...rest}
+    >
+      {pending ? (
+        <Icon name="loader" size={iconSizes[size]} strokeWidth={2.4} className="animate-spin" />
+      ) : (
+        icon && <Icon name={icon} size={iconSizes[size]} strokeWidth={size === "md" ? 2.4 : 2} />
+      )}
       {children}
     </button>
   );

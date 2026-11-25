@@ -97,7 +97,7 @@ function PaymentForm({ initial, onClose }: { initial?: Booking; onClose: () => v
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" onClick={submit} disabled={pending || value <= 0}>
+          <Button size="lg" onClick={submit} pending={pending} disabled={value <= 0}>
             {value > 0 ? `Registrar ${formatMoney(value)}` : "Registrar"}
           </Button>
         </>

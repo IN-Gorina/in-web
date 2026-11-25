@@ -31,7 +31,7 @@ export function Table({ children, label, className }: { children: ReactNode; lab
     <div
       role="table"
       aria-label={label}
-      className={cn("flex flex-col rounded-card border border-line bg-white", className)}
+      className={cn("flex flex-col rounded-card border border-line bg-white tabular-nums", className)}
     >
       {children}
     </div>
@@ -81,9 +81,21 @@ export function TableRow({
       role="row"
       aria-selected={selected || undefined}
       onClick={onClick}
+      // Clickable rows open with Enter or Space too. Keys pressed on a control inside the row
+      // (the "···" menu) stay with that control.
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick &&
+        ((event) => {
+          if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+          event.preventDefault();
+          onClick();
+        })
+      }
       style={{ height }}
       className={cn(
         "flex shrink-0 items-center gap-4 border-b border-line px-5 last:rounded-b-card last:border-b-0",
+        onClick && "focus-visible:-outline-offset-2",
         selected ? "bg-field" : onClick && "cursor-pointer hover:bg-surface-muted",
       )}
     >

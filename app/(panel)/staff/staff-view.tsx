@@ -256,7 +256,7 @@ function InviteModal({ onClose, onLink }: { onClose: () => void; onLink: (email:
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" icon="send" onClick={submit} disabled={pending}>
+          <Button size="lg" icon="send" onClick={submit} pending={pending}>
             Crear invitación
           </Button>
         </>

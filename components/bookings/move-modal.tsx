@@ -52,7 +52,7 @@ function MoveForm({ booking, onClose }: { booking: Booking; onClose: () => void 
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" onClick={submit} disabled={pending}>
+          <Button size="lg" onClick={submit} pending={pending}>
             Mover reserva
           </Button>
         </>

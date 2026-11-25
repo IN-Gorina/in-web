@@ -11,7 +11,7 @@ import { Field, FieldLabel, TextField, TextInput } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { createBooking } from "@/lib/data/bookings/actions";
 import { bandLabel } from "@/lib/data/bookings/presentation";
-import { priceFor } from "@/lib/data/club/pricing";
+import { depositFor, priceFor } from "@/lib/data/club/pricing";
 import { toIso, weekdayLabels, weekdayOf } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 
@@ -88,7 +88,7 @@ function NewBookingForm({ prefill, onClose }: { prefill: NewBookingPrefill; onCl
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" onClick={submit} disabled={pending}>
+          <Button size="lg" onClick={submit} pending={pending}>
             {pending ? "Creando…" : "Crear reserva"}
           </Button>
         </>
@@ -165,7 +165,7 @@ function NewBookingForm({ prefill, onClose }: { prefill: NewBookingPrefill; onCl
           <ChoiceCard
             className="flex-1"
             title="Seña cobrada acá"
-            description={`${formatMoney(data.pricing.depositAmount)} · efectivo o transferencia`}
+            description={`${formatMoney(depositFor(price, data.pricing.depositPercent))} (${data.pricing.depositPercent}% del turno) · efectivo o transferencia`}
             selected={payment === "sena"}
             onSelect={() => setPayment("sena")}
           />

@@ -235,7 +235,7 @@ function LoadFixedSlotModal({
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" onClick={submit} disabled={pending}>
+          <Button size="lg" onClick={submit} pending={pending}>
             Cargar turno fijo
           </Button>
         </>

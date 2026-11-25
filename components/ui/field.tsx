@@ -24,6 +24,7 @@ export function Field({
   error,
   children,
   htmlFor,
+  messageId,
   className,
 }: {
   label: string;
@@ -32,19 +33,26 @@ export function Field({
   error?: string;
   children: ReactNode;
   htmlFor?: string;
+  /** Id for the message line, so the control can point at it with aria-describedby. */
+  messageId?: string;
   className?: string;
 }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <FieldLabel htmlFor={htmlFor} label={label} aside={aside} />
       {children}
+      {/* role="alert" so screen readers announce the error as soon as it shows up. */}
       {error ? (
-        <p className="flex items-center gap-1.5 text-caption font-semibold text-danger">
+        <p id={messageId} role="alert" className="flex items-center gap-1.5 text-caption font-semibold text-danger">
           <Icon name="alert" size={14} />
           {error}
         </p>
       ) : (
-        message && <p className="text-caption font-medium text-ink-muted">{message}</p>
+        message && (
+          <p id={messageId} className="text-caption font-medium text-ink-muted">
+            {message}
+          </p>
+        )
       )}
     </div>
   );
@@ -125,9 +133,24 @@ export function TextField({
 }) {
   const generated = useId();
   const inputId = id ?? generated;
+  const messageId = `${inputId}-message`;
   return (
-    <Field label={label} aside={aside} message={message} error={error} htmlFor={inputId} className={className}>
-      <TextInput id={inputId} invalid={Boolean(error)} className={inputClassName} {...input} />
+    <Field
+      label={label}
+      aside={aside}
+      message={message}
+      error={error}
+      htmlFor={inputId}
+      messageId={messageId}
+      className={className}
+    >
+      <TextInput
+        id={inputId}
+        invalid={Boolean(error)}
+        aria-describedby={error || message ? messageId : undefined}
+        className={inputClassName}
+        {...input}
+      />
     </Field>
   );
 }

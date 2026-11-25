@@ -154,7 +154,7 @@ export function LoginForm() {
         </div>
         {errors.form && <Callout tone="danger">{errors.form}</Callout>}
         <div className="flex flex-col gap-4">
-          <Button type="submit" size="xl" fullWidth disabled={pending}>
+          <Button type="submit" size="xl" fullWidth pending={pending}>
             {pending ? "Ingresando…" : "Ingresar"}
           </Button>
           <Divider />
@@ -196,7 +196,7 @@ export function RecoverForm({ initialEmail }: { initialEmail: string }) {
       <AuthHeader title="Recuperá tu contraseña" subtitle="Escribí tu correo y te mandamos un link para crear una nueva." />
       <form onSubmit={submit} noValidate className="flex flex-col gap-8">
         <TextField label="Correo" size="lg" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
-        <Button type="submit" size="xl" fullWidth disabled={pending}>
+        <Button type="submit" size="xl" fullWidth pending={pending}>
           {pending ? "Enviando…" : "Enviar link"}
         </Button>
       </form>
@@ -327,7 +327,7 @@ export function AcceptInvite({ invite }: { invite: { token: string; email: strin
         </div>
         {formError && <Callout tone="danger">{formError}</Callout>}
         <div className="flex flex-col gap-4">
-          <Button type="submit" size="xl" fullWidth disabled={pending}>
+          <Button type="submit" size="xl" fullWidth pending={pending}>
             {pending ? "Creando tu cuenta…" : "Crear cuenta y entrar"}
           </Button>
           <Divider />

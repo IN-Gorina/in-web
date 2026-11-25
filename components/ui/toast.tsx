@@ -29,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="flex items-center gap-2.5 rounded-md bg-ink px-4 py-3 text-label font-semibold text-white shadow-menu"
+            className="flex max-w-[calc(100vw-32px)] items-center gap-2.5 rounded-md bg-ink px-4 py-3 text-label font-semibold text-white shadow-menu animate-toast-in"
           >
             <Icon
               name={toast.tone === "success" ? "check" : "alert"}
