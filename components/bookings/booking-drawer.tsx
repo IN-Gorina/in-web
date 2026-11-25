@@ -141,7 +141,7 @@ function Detail({ booking, onClose }: { booking: Booking; onClose: () => void })
             </Button>
           )}
           {booking.depositStatus === "pendiente" && (
-            <Button size="lg" variant="secondary" icon="send" fullWidth onClick={resend} disabled={pending}>
+            <Button size="lg" variant="secondary" icon="send" fullWidth onClick={resend} pending={pending}>
               Reenviar link de seña
             </Button>
           )}

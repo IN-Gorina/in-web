@@ -274,7 +274,7 @@ function InternalNote({ member }: { member: Member }) {
             <Button variant="ghost" onClick={() => setEditing(false)}>
               Cancelar
             </Button>
-            <Button onClick={save} disabled={pending}>
+            <Button onClick={save} pending={pending}>
               Guardar
             </Button>
           </div>

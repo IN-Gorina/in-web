@@ -60,16 +60,15 @@ export async function getRates(): Promise<RateBand[]> {
 }
 
 export async function getBookingRules(): Promise<BookingRules> {
-  const { club, prices } = await loadClub();
+  const { club } = await loadClub();
   const durations = club.durations_minutes.filter((d): d is 60 | 90 | 120 => d === 60 || d === 90 || d === 120);
-  const peak = Math.max(0, ...ratesFrom(prices).map((rate) => rate.weekday));
   return {
     durations,
     defaultDuration: durations.includes(TURN) ? TURN : (durations[0] ?? TURN),
     maxAdvanceDays: club.booking_window_days,
     refundHoursBefore: club.cancellation_notice_hours,
     depositMinutes: club.hold_ttl_minutes,
-    depositAmount: club.deposit_mode === "online" ? Math.round((peak * (club.deposit_percent ?? 0)) / 100) : 0,
+    depositPercent: club.deposit_mode === "online" ? (club.deposit_percent ?? 0) : 0,
     depositRequired: club.deposit_mode === "online",
   };
 }
@@ -103,7 +102,7 @@ export async function getClubSettings(): Promise<ClubSettings> {
 
 export async function getPricing(): Promise<PricingTable> {
   const [rates, rules] = await Promise.all([getRates(), getBookingRules()]);
-  return { rates, depositAmount: rules.depositAmount };
+  return { rates, depositPercent: rules.depositPercent };
 }
 
 // ── Orden de las canchas en la app (court_display_priorities) ─────────

@@ -44,7 +44,7 @@ export function SettingsForm({ title, subtitle, settings, today }: { title: stri
         title={title}
         subtitle={subtitle}
         actions={
-          <Button icon="check" onClick={save} disabled={!dirty || pending}>
+          <Button icon="check" onClick={save} pending={pending} disabled={!dirty}>
             Guardar cambios
           </Button>
         }
@@ -192,7 +192,7 @@ function ClosedDayModal({ today, onClose }: { today: string; onClose: () => void
           <Button variant="ghost" size="lg" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="lg" onClick={submit} disabled={pending || days === 0}>
+          <Button size="lg" onClick={submit} pending={pending} disabled={days === 0}>
             {days > 1 ? `Cerrar ${days} días` : "Cerrar el día"}
           </Button>
         </>

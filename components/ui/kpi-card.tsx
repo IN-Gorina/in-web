@@ -35,7 +35,7 @@ export function KpiCard({
       )}
     >
       <p className={cn("text-body-sm font-semibold", highlight ? "text-blue-tint" : "text-ink-muted")}>{label}</p>
-      <p className={cn("font-display text-kpi", highlight ? "text-white" : "text-ink")}>{value}</p>
+      <p className={cn("font-display text-kpi tabular-nums", highlight ? "text-white" : "text-ink")}>{value}</p>
       {footnote && (
         <p className={cn("text-caption font-semibold", highlight ? "text-energy-lime" : trendColors[trend])}>
           {footnote}
@@ -46,5 +46,6 @@ export function KpiCard({
 }
 
 export function KpiRow({ children }: { children: ReactNode }) {
-  return <div className="flex gap-4">{children}</div>;
+  // Two per row on narrow screens, one row from lg up.
+  return <div className="grid grid-cols-2 gap-4 lg:flex">{children}</div>;
 }

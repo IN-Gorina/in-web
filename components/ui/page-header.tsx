@@ -27,12 +27,13 @@ export function PageHeader({
           {back.label}
         </Link>
       )}
-      <div className="flex min-h-[54px] items-center justify-between gap-6">
+      {/* The actions drop under the title when both don't fit on one line. */}
+      <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="font-display text-title-1 tracking-tight text-ink">{title}</h1>
+          <h1 className="font-display text-title-1 tracking-tight text-balance text-ink">{title}</h1>
           {subtitle && <p className="text-label font-medium text-ink-muted">{subtitle}</p>}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2.5">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
       </div>
     </header>
   );

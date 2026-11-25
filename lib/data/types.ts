@@ -62,7 +62,8 @@ export type BookingRules = {
   maxAdvanceDays: number;
   refundHoursBefore: number;
   depositMinutes: number;
-  depositAmount: number;
+  /** Share of the turn's price paid as seña (0 without one). */
+  depositPercent: number;
   depositRequired: boolean;
 };
 

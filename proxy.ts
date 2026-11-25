@@ -16,6 +16,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except login screens, API routes, Next internals and public files.
-  matcher: ["/((?!api|_next/static|_next/image|favicon\\.ico|brand/|events/|ingresar|recuperar|revisa-tu-correo|invitacion|sin-acceso).*)"],
+  // Everything except login screens, API routes, Next internals and public files (the tab icons
+  // too: browsers and iOS fetch them without the session cookie).
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon\\.ico|icon\\.png|apple-icon\\.png|brand/|events/|ingresar|recuperar|revisa-tu-correo|invitacion|sin-acceso).*)",
+  ],
 };

@@ -264,6 +264,21 @@ export function MembersView({
   );
 }
 
+/** Páginas a mostrar: la primera, la última y las vecinas de la actual; "gap" es un salto ("…"). Siempre 7 ítems como máximo. */
+function pageItems(page: number, pages: number): (number | "gap")[] {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i);
+  const wanted = new Set([0, pages - 1, page - 1, page, page + 1]);
+  if (page <= 2) [1, 2, 3].forEach((i) => wanted.add(i));
+  if (page >= pages - 3) [pages - 2, pages - 3, pages - 4].forEach((i) => wanted.add(i));
+  const sorted = [...wanted].filter((i) => i >= 0 && i < pages).sort((a, b) => a - b);
+  const items: (number | "gap")[] = [];
+  sorted.forEach((i, k) => {
+    if (k > 0 && i - sorted[k - 1]! > 1) items.push("gap");
+    items.push(i);
+  });
+  return items;
+}
+
 function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
   return (
     <nav aria-label="Páginas" className="flex items-center gap-1">
@@ -276,17 +291,27 @@ function Pagination({ page, pages, onChange }: { page: number; pages: number; on
       >
         <Icon name="chevron-left" size={16} strokeWidth={2.4} />
       </button>
-      {Array.from({ length: pages }, (_, i) => (
-        <button
-          key={i}
-          type="button"
-          aria-current={i === page ? "page" : undefined}
-          onClick={() => onChange(i)}
-          className={cn("flex size-8 items-center justify-center rounded-sm text-body-sm font-semibold", i === page ? "bg-blue-tint text-elite-blue" : "text-ink hover:bg-field")}
-        >
-          {i + 1}
-        </button>
-      ))}
+      {pageItems(page, pages).map((item, index) =>
+        item === "gap" ? (
+          <span key={`gap-${index}`} aria-hidden className="flex size-8 items-center justify-center text-body-sm text-ink-muted">
+            …
+          </span>
+        ) : (
+          <button
+            key={item}
+            type="button"
+            aria-label={`Página ${item + 1}`}
+            aria-current={item === page ? "page" : undefined}
+            onClick={() => onChange(item)}
+            className={cn(
+              "flex h-8 min-w-8 items-center justify-center rounded-sm px-1.5 text-body-sm font-semibold tabular-nums",
+              item === page ? "bg-blue-tint text-elite-blue" : "text-ink hover:bg-field",
+            )}
+          >
+            {item + 1}
+          </button>
+        ),
+      )}
       <button
         type="button"
         aria-label="Página siguiente"

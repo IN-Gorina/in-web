@@ -77,6 +77,10 @@ export function Menu({
     buttons[next]!.focus();
   };
 
+  // Focus goes back to the trigger instead of getting lost when the open menu unmounts. A dialog
+  // opened from an item then returns focus there when it closes.
+  const focusTrigger = () => ref.current?.querySelector<HTMLElement>("[aria-haspopup]")?.focus();
+
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -84,6 +88,11 @@ export function Menu({
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       focusItem(-1);
+    } else if (event.key === "Escape" && open) {
+      close();
+      focusTrigger();
+    } else if (event.key === "Tab" && open) {
+      close();
     }
   };
 
@@ -123,6 +132,7 @@ export function Menu({
                 disabled={item.disabled}
                 onClick={() => {
                   close();
+                  focusTrigger();
                   item.onSelect();
                 }}
                 className={cn(

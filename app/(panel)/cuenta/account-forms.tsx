@@ -86,7 +86,7 @@ export function AccountForms({ name, email, role }: { name: string; email: strin
           <TextField label="Nueva contraseña" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} error={errors.next} message="8 caracteres o más, con al menos un número" />
           <TextField label="Repetí la nueva contraseña" type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} error={errors.repeat} />
           {errors.form && <Callout tone="danger">{errors.form}</Callout>}
-          <Button type="submit" size="lg" className="self-start" disabled={pending}>
+          <Button type="submit" size="lg" className="self-start" pending={pending}>
             {pending ? "Guardando…" : "Guardar contraseña"}
           </Button>
         </form>

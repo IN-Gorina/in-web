@@ -62,7 +62,7 @@ export function Modal({ open, onClose, title, subtitle, headerAside, footer, wid
     <dialog
       {...dialog}
       style={{ width }}
-      className="m-auto max-h-[calc(100dvh-48px)] max-w-[calc(100vw-32px)] overflow-hidden rounded-modal bg-white p-0 text-ink shadow-modal open:flex open:flex-col"
+      className="m-auto max-h-[calc(100dvh-48px)] max-w-[calc(100vw-32px)] overflow-hidden rounded-modal bg-white p-0 text-ink shadow-modal open:flex open:flex-col open:animate-modal-in"
     >
       {open && (
         <>
@@ -106,7 +106,7 @@ export function Drawer({
       {...dialog}
       aria-label={label}
       style={{ width }}
-      className="my-0 ml-auto mr-0 h-dvh max-h-dvh max-w-full overflow-hidden bg-white p-0 text-ink shadow-drawer open:flex open:flex-col"
+      className="my-0 ml-auto mr-0 h-dvh max-h-dvh max-w-full overflow-hidden bg-white p-0 text-ink shadow-drawer open:flex open:flex-col open:animate-drawer-in"
     >
       {open && children}
     </dialog>
@@ -150,7 +150,7 @@ export function ConfirmDialog({
   return (
     <dialog
       {...dialog}
-      className="m-auto w-[520px] max-w-[calc(100vw-32px)] overflow-hidden rounded-modal bg-white p-0 text-ink shadow-modal"
+      className="m-auto w-[520px] max-w-[calc(100vw-32px)] overflow-hidden rounded-modal bg-white p-0 text-ink shadow-modal open:animate-modal-in"
     >
       {open && (
         <>
@@ -173,7 +173,7 @@ export function ConfirmDialog({
             <Button variant="ghost" size="lg" onClick={onClose}>
               Volver
             </Button>
-            <Button variant={tone === "danger" ? "danger" : "primary"} size="lg" onClick={onConfirm} disabled={pending}>
+            <Button variant={tone === "danger" ? "danger" : "primary"} size="lg" onClick={onConfirm} pending={pending}>
               {confirmLabel}
             </Button>
           </footer>

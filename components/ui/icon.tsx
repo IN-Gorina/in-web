@@ -51,6 +51,9 @@ const paths = {
   info: ["M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 8h.01M11 12h1v4h1"],
   help: ["M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"],
   alert: ["M12 3l10 18H2L12 3zM12 10v4M12 17.5v.5"],
+  menu: ["M4 6h16M4 12h16M4 18h16"],
+  // Open arc, spun with animate-spin while a button waits on the server.
+  loader: ["M12 3a9 9 0 1 0 9 9"],
   // Same marks as the app's event detail rows (Social / 07).
   "map-pin": ["M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z", "M9.7 10a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0"],
   ticket: [

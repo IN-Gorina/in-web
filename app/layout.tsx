@@ -16,8 +16,8 @@ const viga = Viga({
 
 export const metadata: Metadata = {
   title: {
-    default: "Panel del club · IN Gorina",
-    template: "%s · IN Gorina",
+    default: "IN",
+    template: "%s · IN",
   },
   description: "Panel de administración de IN Padel & Social Club.",
   robots: { index: false, follow: false },

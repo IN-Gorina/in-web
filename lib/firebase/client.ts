@@ -5,6 +5,7 @@ import {
   browserPopupRedirectResolver,
   GoogleAuthProvider,
   inMemoryPersistence,
+  connectAuthEmulator,
   initializeAuth,
   sendPasswordResetEmail,
   signInWithPopup,
@@ -29,6 +30,9 @@ export function firebaseAuth(): Auth {
     auth = initializeAuth(app, { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
     // Password reset emails and Firebase-hosted pages in Latin American Spanish, as in the app.
     auth.languageCode = "es-419";
+    // Solo desarrollo local: contra el emulador de Firebase Auth (el mismo de in-api, `pnpm auth:emulator`).
+    const emulatorUrl = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL;
+    if (emulatorUrl) connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true });
   }
   return auth;
 }
