@@ -8,6 +8,7 @@ import { Segmented, Switch, SwitchRow } from "@/components/ui/choice";
 import { ConfirmDialog, Modal } from "@/components/ui/dialog";
 import { Field, TextArea } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { Select } from "@/components/ui/select";
 import { EmptyState } from "@/components/ui/states";
 import { Table, TableBody, TableCell, TableFooter, TableHeader, TableHeaderCell, TableRow } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
@@ -18,6 +19,10 @@ import { hoursAgo, shortDate } from "@/lib/dates";
 const BODY_MAX = 2000;
 
 const categoryLabels: Record<string, string> = { avisos: "Avisos", torneos: "Torneos" };
+
+export type EventOption = { id: string; label: string };
+
+const NO_EVENT = "ninguno";
 
 const Ctx = createContext<{ openForm: (announcement?: Announcement) => void } | null>(null);
 
@@ -30,7 +35,16 @@ export function NewAnnouncementButton() {
   );
 }
 
-export function AnnouncementsView({ announcements, children }: { announcements: Announcement[]; children: ReactNode }) {
+export function AnnouncementsView({
+  announcements,
+  events,
+  children,
+}: {
+  announcements: Announcement[];
+  events: EventOption[];
+  children: ReactNode;
+}) {
+  const eventLabel = (id: string | null) => (id ? (events.find((e) => e.id === id)?.label ?? "un evento que ya no está publicado") : null);
   const [form, setForm] = useState<{ announcement?: Announcement } | null>(null);
   const pinned = announcements.filter((a) => a.pinned).length;
 
@@ -57,6 +71,7 @@ export function AnnouncementsView({ announcements, children }: { announcements: 
                       {a.comments > 0 && ` · ${a.comments} ${a.comments === 1 ? "comentario" : "comentarios"}`}
                       {a.hidden && " · oculto por moderación"}
                       {a.fromSeed && " · cargado por el sistema"}
+                      {a.eventId && ` · lleva a ${eventLabel(a.eventId)}`}
                     </span>
                   </span>
                 </TableCell>
@@ -80,7 +95,7 @@ export function AnnouncementsView({ announcements, children }: { announcements: 
         </TableFooter>
       </Table>
 
-      {form && <AnnouncementFormModal announcement={form.announcement} onClose={() => setForm(null)} />}
+      {form && <AnnouncementFormModal announcement={form.announcement} events={events} onClose={() => setForm(null)} />}
     </Ctx.Provider>
   );
 }
@@ -106,7 +121,7 @@ function PinSwitch({ announcement }: { announcement: Announcement }) {
 
 // ── Nuevo / editar aviso ──────────────────────────────────────────────
 
-function AnnouncementFormModal({ announcement, onClose }: { announcement?: Announcement; onClose: () => void }) {
+function AnnouncementFormModal({ announcement, events, onClose }: { announcement?: Announcement; events: EventOption[]; onClose: () => void }) {
   const toast = useToast();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -115,12 +130,20 @@ function AnnouncementFormModal({ announcement, onClose }: { announcement?: Annou
   const [category, setCategory] = useState<AnnouncementCategory>(announcement?.category === "torneos" ? "torneos" : "avisos");
   const [pinned, setPinned] = useState(announcement?.pinned ?? false);
   const [notify, setNotify] = useState(false);
+  const [eventId, setEventId] = useState<string>(announcement?.eventId ?? NO_EVENT);
   const editing = announcement !== undefined;
 
   const submit = () => {
     setError(null);
     startTransition(async () => {
-      const result = await saveAnnouncement({ id: announcement?.id, body, category, pinned, notify: !editing && notify });
+      const result = await saveAnnouncement({
+        id: announcement?.id,
+        body,
+        category,
+        pinned,
+        eventId: eventId === NO_EVENT ? null : eventId,
+        notify: !editing && notify,
+      });
       if (!result.ok) return setError(result.error);
       toast(editing ? "Cambios guardados" : result.data.notified ? "Aviso publicado · la notificación sale ahora" : "Aviso publicado");
       onClose();
@@ -199,6 +222,18 @@ function AnnouncementFormModal({ announcement, onClose }: { announcement?: Annou
                 { value: "avisos", label: "Avisos" },
                 { value: "torneos", label: "Torneos" },
               ]}
+            />
+          </Field>
+          <Field
+            label="Lleva a la inscripción"
+            message={events.length === 0 ? "Publicá el evento en Eventos (por ejemplo, el torneo) para poder elegirlo acá." : "En la app el aviso muestra «Inscribirme» y abre ese evento."}
+          >
+            <Select
+              variant="field"
+              label="Evento"
+              value={eventId}
+              onChange={setEventId}
+              options={[{ value: NO_EVENT, label: "Ninguno" }, ...events.map((e) => ({ value: e.id, label: e.label }))]}
             />
           </Field>
           <SwitchRow

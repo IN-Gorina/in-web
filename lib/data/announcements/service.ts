@@ -18,6 +18,8 @@ export type Announcement = {
   body: string;
   category: string;
   pinned: boolean;
+  /** Club event it leads to ("Inscribirme" in the app), e.g. a tournament. */
+  eventId: string | null;
   hidden: boolean;
   fromSeed: boolean;
   comments: number;
@@ -30,6 +32,7 @@ type Row = {
   body: string;
   category: string;
   pinned: boolean;
+  event_id: string | null;
   status: string;
   seed_key: string | null;
   comment_count: number;
@@ -40,7 +43,7 @@ type Row = {
 /** Pinned first, then newest first (the order the app shows them in). */
 export async function listAnnouncements(): Promise<Announcement[]> {
   const rows = await sql()<Row[]>`
-    select id, body, category, pinned, status, seed_key, comment_count, created_at, edited_at
+    select id, body, category, pinned, event_id, status, seed_key, comment_count, created_at, edited_at
     from app.posts
     where official
     order by pinned desc, created_at desc
@@ -50,6 +53,7 @@ export async function listAnnouncements(): Promise<Announcement[]> {
     body: r.body,
     category: r.category,
     pinned: r.pinned,
+    eventId: r.event_id,
     hidden: r.status === "hidden",
     fromSeed: r.seed_key !== null,
     comments: r.comment_count,

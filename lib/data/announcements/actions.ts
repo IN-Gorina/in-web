@@ -22,6 +22,8 @@ export type AnnouncementInput = {
   body: string;
   category: AnnouncementCategory;
   pinned: boolean;
+  /** Club event the announcement leads to (registration), or null. */
+  eventId: string | null;
   /** Only when creating: send the "Novedad del club" notification to every member. */
   notify: boolean;
 };
@@ -49,9 +51,14 @@ export async function saveAnnouncement(input: AnnouncementInput): Promise<Action
   return runAction("portal.moderar", (staff) =>
     withTx(async (tx) => {
       const body = validate(input);
+      if (input.eventId) {
+        const [event] = await tx`select id from app.club_events where id = ${input.eventId} and published_at is not null`;
+        if (!event) throw new Error("Ese evento no está publicado.");
+      }
+      const eventId = input.eventId || null;
       if (input.id) {
         const [post] = await tx`
-          update app.posts set body = ${body}, category = ${input.category}, pinned = ${input.pinned}, edited_at = now(), updated_at = now()
+          update app.posts set body = ${body}, category = ${input.category}, pinned = ${input.pinned}, event_id = ${eventId}, edited_at = now(), updated_at = now()
           where id = ${input.id} and official returning id`;
         if (!post) throw new Error("Ese aviso ya no existe.");
         await audit(tx, staff, "announcement.updated", { type: "post", id: input.id }, { pinned: input.pinned });
@@ -61,8 +68,8 @@ export async function saveAnnouncement(input: AnnouncementInput): Promise<Action
       const id = newId();
       const authorId = await clubAuthor(tx);
       await tx`
-        insert into app.posts (id, author_id, body, category, official, pinned, status, published_at)
-        values (${id}, ${authorId}, ${body}, ${input.category}, true, ${input.pinned}, 'published', now())`;
+        insert into app.posts (id, author_id, body, category, official, pinned, event_id, status, published_at)
+        values (${id}, ${authorId}, ${body}, ${input.category}, true, ${input.pinned}, ${eventId}, 'published', now())`;
       if (input.notify) {
         await emit(tx, { topic: OFFICIAL_PUBLISHED, aggregateType: "post", aggregateId: id, payload: { postId: id } });
       }
