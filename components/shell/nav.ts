@@ -31,6 +31,7 @@ export const navSections: NavSection[] = [
       { href: "/socios", label: "Socios", icon: "users" },
       { href: "/moderacion", label: "Moderación", icon: "news", badge: "openReports" },
       { href: "/eventos", label: "Eventos", icon: "calendar-star" },
+      { href: "/avisos", label: "Avisos", icon: "bell" },
     ],
   },
   {
