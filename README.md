@@ -55,8 +55,8 @@ Use the club's Google account at [console.firebase.google.com](https://console.f
 
 1. **Register the Web app.** ⚙️ Project settings → General → Your apps → **Add app** → Web (`</>`). Nickname `IN Gorina Panel`, leave Firebase Hosting off → Register app. From the `firebaseConfig` shown, copy `apiKey`, `authDomain`, `projectId` and `appId` into the four `NEXT_PUBLIC_FIREBASE_*` variables.
 2. **Service account key.** ⚙️ Project settings → Service accounts → **Generate new private key**. Put the JSON on one line in `.env.local` as `FIREBASE_SERVICE_ACCOUNT='{"type":"service_account",...}'` (e.g. `jq -c . key.json`), then delete the downloaded file or keep it in a password manager. Never commit it. If you already generated one for the app's push notifications (instructivo, section 8), you can reuse it.
-3. **Sign-in methods.** Authentication → Sign-in method: Email/Password and Google are already enabled for the app; nothing to add.
-4. **Authorized domains.** Authentication → Settings → Authorized domains: `localhost` is there by default. Add the panel's production domain when it has one (Google sign-in and the reset email link need it).
+3. **Sign-in methods.** Authentication → Sign-in method: Email/Password is already enabled for the app; nothing to add. The panel only signs in with email and password (no Google).
+4. **Authorized domains.** Authentication → Settings → Authorized domains: `localhost` is there by default. Add the panel's production domain when it has one (the password reset email link needs it).
 5. **Firestore.** Build → Firestore Database → **Create database** → Standard edition, location `southamerica-east1` (São Paulo), start in **production mode**. Then Rules tab → paste `firestore.rules` from this repo → Publish. Only the server (Admin SDK) reads and writes the `staff` collection.
 6. **Email templates** are already in Spanish (instructivo 4.3). The password reset email is the same one the app uses.
 
@@ -72,7 +72,7 @@ pnpm tsx scripts/make-superadmin.ts otro@club.com --transferir   # the current o
 ```
 
 - If the account doesn't exist, it's created and the script prints a link to set the password.
-- If it exists (e.g. a member of the app, or someone who already tried Google and saw "Sin acceso"), it gets the role; they sign in again.
+- If it exists (e.g. a member of the app, or someone who already signed in and saw "Sin acceso"), it gets the role; they sign in again.
 - Nobody can change or remove the superadministrador from the panel.
 
 ## How auth works

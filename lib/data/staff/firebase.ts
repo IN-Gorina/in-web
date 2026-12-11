@@ -78,7 +78,7 @@ export async function findInvite(token: string): Promise<PendingInvite | null> {
 
 // ── Session hooks ─────────────────────────────────────────────────────
 
-/** Called when a staff member signs in: records the last use and closes a pending invite (e.g. accepted with Google). */
+/** Called when a staff member signs in: records the last use and closes a pending invite. */
 export async function markSignedIn(uid: string) {
   const ref = staffDocs().doc(uid);
   const snapshot = await ref.get();

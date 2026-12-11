@@ -2,13 +2,10 @@
 
 import { getApps, initializeApp } from "firebase/app";
 import {
-  browserPopupRedirectResolver,
-  GoogleAuthProvider,
   inMemoryPersistence,
   connectAuthEmulator,
   initializeAuth,
   sendPasswordResetEmail,
-  signInWithPopup,
   signOut,
   type Auth,
   type User,
@@ -27,7 +24,7 @@ let auth: Auth | undefined;
 export function firebaseAuth(): Auth {
   if (!auth) {
     const app = getApps()[0] ?? initializeApp(firebaseConfig);
-    auth = initializeAuth(app, { persistence: inMemoryPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+    auth = initializeAuth(app, { persistence: inMemoryPersistence });
     // Password reset emails and Firebase-hosted pages in Latin American Spanish, as in the app.
     auth.languageCode = "es-419";
     // Solo desarrollo local: contra el emulador de Firebase Auth (el mismo de in-api, `pnpm auth:emulator`).
@@ -48,13 +45,6 @@ export async function startSession(user: User): Promise<{ staff: boolean }> {
   await signOut(firebaseAuth()).catch(() => {});
   if (!response.ok) throw new SessionError(body.error ?? "No pudimos iniciar la sesión. Probá de nuevo.");
   return { staff: body.staff === true };
-}
-
-export async function signInWithGoogle(): Promise<User> {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  const { user } = await signInWithPopup(firebaseAuth(), provider);
-  return user;
 }
 
 /** Clears the session cookie. */

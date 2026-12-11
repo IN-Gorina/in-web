@@ -12,8 +12,6 @@ const messages = {
   userDisabled: "Tu cuenta está suspendida. Escribile al club para revisarla.",
   tooManyRequests: "Hubo muchos intentos seguidos. Esperá unos minutos y probá de nuevo.",
   network: "No pudimos conectarnos. Revisá tu conexión y probá de nuevo.",
-  popupBlocked: "El navegador bloqueó la ventana de Google. Permití las ventanas emergentes para este sitio y probá de nuevo.",
-  unauthorizedDomain: "Este dominio no está autorizado para ingresar con Google. Avisale a un administrador.",
   providerDisabled: "Este método de ingreso no está habilitado. Avisale a un administrador.",
   unknown: "Algo salió mal. Probá de nuevo en un rato.",
 };
@@ -29,19 +27,11 @@ const byCode: Record<string, string> = {
   "auth/user-disabled": messages.userDisabled,
   "auth/too-many-requests": messages.tooManyRequests,
   "auth/network-request-failed": messages.network,
-  "auth/popup-blocked": messages.popupBlocked,
-  "auth/unauthorized-domain": messages.unauthorizedDomain,
   "auth/operation-not-allowed": messages.providerDisabled,
 };
 
 export function errorCode(error: unknown): string | undefined {
   return typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : undefined;
-}
-
-/** Closing the Google popup is not an error to show. */
-export function isCancelled(error: unknown): boolean {
-  const code = errorCode(error);
-  return code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled";
 }
 
 export function authMessage(error: unknown): string {

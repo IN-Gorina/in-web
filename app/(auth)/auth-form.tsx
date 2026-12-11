@@ -14,8 +14,8 @@ import { TextField } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { localPath } from "@/lib/auth/redirect";
 import { cn } from "@/lib/cn";
-import { endSession, firebaseAuth, requestPasswordReset, signInWithGoogle, startSession } from "@/lib/firebase/client";
-import { authMessage, errorCode, isCancelled } from "@/lib/firebase/errors";
+import { endSession, firebaseAuth, requestPasswordReset, startSession } from "@/lib/firebase/client";
+import { authMessage, errorCode } from "@/lib/firebase/errors";
 
 /*
  * Login screens (Paper "Panel / 00a–00e"), backed by Firebase Auth. The browser signs in with the
@@ -68,35 +68,6 @@ function PasswordField({ label, value, onChange, error, aside }: { label: string
   );
 }
 
-function GoogleButton({ label, onClick, disabled }: { label: string; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-md border-[1.5px] border-line bg-white text-body font-bold text-ink hover:bg-surface-muted disabled:opacity-60"
-    >
-      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
-        <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z" />
-        <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-        <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
-        <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
-      </svg>
-      {label}
-    </button>
-  );
-}
-
-function Divider() {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="h-px flex-1 bg-line" />
-      <span className="text-caption font-semibold text-ink-muted">o</span>
-      <span className="h-px flex-1 bg-line" />
-    </div>
-  );
-}
-
 // ── 00a Ingresar ──────────────────────────────────────────────────────
 
 export function LoginForm() {
@@ -119,17 +90,6 @@ export function LoginForm() {
       await enterPanel(user);
     } catch (error) {
       setErrors({ form: authMessage(error) });
-      setPending(false);
-    }
-  };
-
-  const google = async () => {
-    setErrors({});
-    setPending(true);
-    try {
-      await enterPanel(await signInWithGoogle());
-    } catch (error) {
-      if (!isCancelled(error)) setErrors({ form: authMessage(error) });
       setPending(false);
     }
   };
@@ -157,8 +117,6 @@ export function LoginForm() {
           <Button type="submit" size="xl" fullWidth pending={pending}>
             {pending ? "Ingresando…" : "Ingresar"}
           </Button>
-          <Divider />
-          <GoogleButton label="Continuar con Google" onClick={google} disabled={pending} />
         </div>
       </form>
       <p className="text-body-sm font-medium text-ink-muted">¿No tenés acceso? Pedíselo a un administrador del club.</p>
@@ -294,23 +252,6 @@ export function AcceptInvite({ invite }: { invite: { token: string; email: strin
     }
   };
 
-  /** Accepting with Google works when it's the Google account of the invited email (same Firebase user). */
-  const google = async () => {
-    setPending(true);
-    setFormError(undefined);
-    try {
-      const user = await signInWithGoogle();
-      if (user.email?.toLowerCase() !== invite.email.toLowerCase()) {
-        await endSession();
-        throw new Error(`Elegí la cuenta de Google de ${invite.email}.`);
-      }
-      await enterPanel(user);
-    } catch (error) {
-      if (!isCancelled(error)) setFormError(error instanceof Error && !errorCode(error) ? error.message : authMessage(error));
-      setPending(false);
-    }
-  };
-
   return (
     <>
       <AuthHeader title="Sumate al panel" subtitle={`${invite.invitedBy} te invitó como ${invite.role}. Creá tu contraseña para entrar.`} />
@@ -330,8 +271,6 @@ export function AcceptInvite({ invite }: { invite: { token: string; email: strin
           <Button type="submit" size="xl" fullWidth pending={pending}>
             {pending ? "Creando tu cuenta…" : "Crear cuenta y entrar"}
           </Button>
-          <Divider />
-          <GoogleButton label="Usar mi cuenta de Google" onClick={google} disabled={pending} />
         </div>
       </form>
       <p className="text-body-sm font-medium text-ink-muted">La invitación vence el {invite.expires}. Si se vence, pedí una nueva.</p>
