@@ -27,23 +27,25 @@ async function lockPending(tx: Tx, id: string): Promise<SlotRow & { user_id: str
   return slot as SlotRow & { user_id: string };
 }
 
-/** Courts of `candidates` free on every one of the slot's next weeks, in the club's order. */
+/**
+ * Courts of `candidates` that aren't another member's fixed slot at that weekday and time, in the
+ * club's order (as in-api's FixedSlotsService). Only another fixed slot blocks it: a one-off
+ * booking, event or closure in some week doesn't, in-api skips that week when it books the rest.
+ */
 async function freeCourts(tx: Tx, slot: SlotRow, candidates: string[]): Promise<string[]> {
   const [club] = await tx<{ weeks: number }[]>`select fixed_slot_weeks as weeks from app.club limit 1`;
   const weeks = club?.weeks ?? 8;
   const busy = await tx<{ court_id: string }[]>`
-    with days as (
-      select (date_trunc('week', greatest(${slot.starts_on}::date, current_date)) + make_interval(days => ${slot.weekday} + 7 * w))::date as d
-      from generate_series(0, ${weeks - 1}) w
-    ),
-    ranges as (
-      select tstzrange(
-        (d + make_interval(mins => ${slot.start_minute}))::timestamp at time zone 'America/Argentina/Buenos_Aires',
-        (d + make_interval(mins => ${slot.start_minute + slot.duration_minutes}))::timestamp at time zone 'America/Argentina/Buenos_Aires') as r
-      from days where d >= greatest(${slot.starts_on}::date, current_date)
-    )
-    select distinct o.court_id from app.court_occupancy o join ranges on o.period && ranges.r
-    where o.court_id = any(${candidates}::uuid[]) and o.status in ('held', 'confirmed')`;
+    select distinct court_id from app.recurring_bookings
+    where id <> ${slot.id}
+      and court_id = any(${candidates}::uuid[])
+      and weekday = ${slot.weekday}
+      and status in ('pending', 'active', 'cancelled')
+      and (status <> 'cancelled' or ends_on is not null)
+      and start_minute < ${slot.start_minute + slot.duration_minutes}
+      and start_minute + duration_minutes > ${slot.start_minute}
+      and starts_on <= greatest(${slot.starts_on}::date, current_date) + ${weeks * 7}::int
+      and (ends_on is null or ends_on >= greatest(${slot.starts_on}::date, current_date))`;
   const taken = new Set(busy.map((b) => b.court_id));
   const ordered = await tx<{ id: string }[]>`
     select id from app.club_courts where id = any(${candidates}::uuid[]) and active order by sort_order`;
@@ -67,7 +69,7 @@ export async function approveFixedSlot(input: { id: string; courtId?: string }):
       const candidates = input.courtId ? [input.courtId] : slot.court_id ? [slot.court_id] : (club?.court_ids ?? []);
       if (candidates.length === 0) throw new Error("Elegí en qué cancha queda el turno fijo.");
       const [courtId] = await freeCourts(tx, slot, candidates);
-      if (!courtId) throw new Error("Ese horario no está libre todas las semanas. Elegí otra cancha o rechazá el pedido.");
+      if (!courtId) throw new Error("Esa cancha ya es turno fijo de otro socio a esa hora. Elegí otra cancha o rechazá el pedido.");
       await tx`
         update app.recurring_bookings set status = 'active', active = true, court_id = ${courtId}, decided_at = now()
         where id = ${slot.id}`;
