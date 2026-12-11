@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { LiveRefresh } from "@/components/shell/live-refresh";
 import { PageSkeleton } from "@/components/shell/page-skeleton";
 import { Sidebar, SidebarSkeleton } from "@/components/shell/sidebar";
 import { ToastProvider } from "@/components/ui/toast";
@@ -14,6 +15,8 @@ import { getCurrentStaff } from "@/lib/data/session/service";
 export default function PanelLayout({ children }: LayoutProps<"/">) {
   return (
     <ToastProvider>
+      {/* What the app changes (bookings, fixed slot requests, reports…) shows up on its own. */}
+      <LiveRefresh />
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-white focus:px-4 focus:py-2.5 focus:text-label focus:font-semibold focus:text-ink focus:shadow-menu"
